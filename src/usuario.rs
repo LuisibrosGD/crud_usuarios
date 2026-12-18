@@ -1,12 +1,11 @@
 use std::fmt;
 
-use serde::{Deserialize, Serialize};
-
 /// Un usuario del sistema.
 ///
-/// `Serialize` y `Deserialize` (de la librería serde) permiten convertirlo
-/// a JSON y leerlo de vuelta sin escribir ese código a mano.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+/// Ya no necesitamos `Serialize`/`Deserialize` (serde): antes los usábamos
+/// para convertir a JSON, pero ahora los datos viven en SQLite y los leemos
+/// columna por columna en `repositorio.rs`.
+#[derive(Debug, Clone, PartialEq)]
 pub struct Usuario {
     pub id: u32,
     pub nombre: String,
@@ -14,13 +13,10 @@ pub struct Usuario {
     pub edad: u8,
 }
 
-/// Define cómo se ve un usuario al imprimirlo con `println!("{usuario}")`.
+/// Define cómo se ve un usuario al imprimirlo con `{usuario}`.
+/// Lo usa `inquire` para mostrar cada usuario en la lista de selección.
 impl fmt::Display for Usuario {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        write!(
-            f,
-            "{:>4} | {:<20} | {:<28} | {:>4}",
-            self.id, self.nombre, self.email, self.edad
-        )
+        write!(f, "#{} {} <{}>", self.id, self.nombre, self.email)
     }
 }
